@@ -1,0 +1,10 @@
+# Local install backups and per-machine backup markers
+backups/
+.last-*
+.last-backup
+
+# Generated Python / Node artifacts
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
