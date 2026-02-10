@@ -1,0 +1,19 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "amarjithraveendran@gmail.com",
+        "Name": "AmarjithTK"
+      }
+    ],
+    "Category": "",
+    "Description": "Lumen — a warm daylight paper-cut Plasma style with coral accents, based on Breeze",
+    "EnabledByDefault": true,
+    "Id": "Lumen",
+    "License": "LGPL",
+    "Name": "Lumen",
+    "Version": "1.0",
+    "Website": "https://github.com/AmarjithTK/lightdm-webkit2-theme-lumen"
+  },
+  "X-Plasma-API": "5.0"
+}
