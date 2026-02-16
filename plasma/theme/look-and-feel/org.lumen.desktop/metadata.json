@@ -1,0 +1,22 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "amarjithraveendran@gmail.com",
+        "Name": "AmarjithTK"
+      }
+    ],
+    "Category": "Plasma Look And Feel",
+    "Description": "Lumen — a warm daylight paper-cut theme for KDE Plasma with a teal sunrise background and coral accents, matching the Lumen LightDM greeter",
+    "EnabledByDefault": true,
+    "Id": "org.lumen.desktop",
+    "License": "MIT",
+    "Name": "Lumen",
+    "ServiceTypes": [
+      "Plasma/LookAndFeel"
+    ],
+    "Version": "1.0",
+    "Website": "https://github.com/AmarjithTK/lightdm-webkit2-theme-lumen"
+  }
+}
