@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "amarjithraveendran@gmail.com",
+                "Name": "AmarjithTK"
+            }
+        ],
+        "Description": "Lumen cream window switcher with coral highlight",
+        "EnabledByDefault": true,
+        "Id": "lumen",
+        "License": "GPL",
+        "Name": "Lumen",
+        "Version": "1.0"
+    }
+}
