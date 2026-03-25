@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Lumen
+Comment=Lumen GTK theme — teal sunrise, cream surfaces, coral accent
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Lumen
+IconTheme=Lumen
+CursorTheme=LumenCursors
+ButtonLayout=icon:minimize,maximize,close

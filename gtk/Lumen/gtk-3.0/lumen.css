@@ -1,0 +1,36 @@
+/* Lumen GTK3 overrides — palette: ink #17251f, cream #faf6ee/#fffcf8, coral #e75b3a, teal #2a9d94 */
+@define-color theme_fg_color #17251f;
+@define-color theme_text_color #17251f;
+@define-color theme_bg_color #faf6ee;
+@define-color theme_base_color #fffcf8;
+@define-color theme_selected_bg_color #e75b3a;
+@define-color theme_selected_fg_color #fffaf5;
+@define-color insensitive_bg_color #f2ede4;
+@define-color insensitive_fg_color #5b6a63;
+@define-color borders #e3dbce;
+@define-color unfocused_borders #d6ccbd;
+@define-color warning_color #a56a16;
+@define-color error_color #a43b23;
+@define-color success_color #2f7c57;
+
+window, .background { background-color: #faf6ee; color: #17251f; font-family: "Onest", "Noto Sans", sans-serif; }
+headerbar, .titlebar { background-image: none; background-color: #f3e8db; color: #17251f; border-color: #e3dbce; min-height: 44px; }
+headerbar:backdrop, .titlebar:backdrop { background-color: #f8f1e8; color: #3e4e47; }
+.view, textview text, treeview.view, list { background-color: #fffcf8; color: #17251f; }
+entry, spinbutton, combobox button, combobox entry { border-radius: 10px; border-color: #d6ccbd; background-color: #fffcf8; color: #17251f; }
+entry:focus, spinbutton:focus, combobox:focus { border-color: #e75b3a; box-shadow: 0 0 0 1px rgba(231,91,58,.35); }
+button { border-radius: 10px; background-image: none; background-color: #fcf9f4; color: #17251f; border-color: #d6ccbd; }
+button:hover { background-color: #fcebe3; border-color: #e75b3a; }
+button:active, button:checked { background-color: #e75b3a; color: #fffaf5; border-color: #b94325; }
+button.suggested-action { background-color: #e75b3a; color: #fffaf5; border-color: #b94325; }
+button.suggested-action:hover { background-color: #d95132; }
+selection, *:selected { background-color: #fcebe3; color: #17251f; }
+*:focus { outline-color: #e75b3a; }
+menu, .menu, popover, .popover { background-color: #fffcf8; color: #17251f; border-color: #e3dbce; }
+menuitem:hover, .menu menuitem:hover { background-color: #fcebe3; color: #17251f; }
+tooltip, tooltip.background { background-color: #17251f; color: #fcf9f4; border-radius: 8px; }
+switch:checked { background-color: #e75b3a; border-color: #b94325; }
+check:checked, radio:checked { background-color: #e75b3a; border-color: #b94325; color: #fffaf5; }
+progressbar progress { background-color: #e75b3a; }
+scrollbar slider { background-color: #cfc5b6; border-radius: 6px; }
+scrollbar slider:hover { background-color: #e75b3a; }
