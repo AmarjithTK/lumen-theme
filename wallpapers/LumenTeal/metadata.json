@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "amarjithraveendran@gmail.com",
+        "Name": "AmarjithTK"
+      }
+    ],
+    "Description": "Lumen Teal paper-cut sunrise wallpaper",
+    "Id": "LumenTeal",
+    "License": "MIT",
+    "Name": "Lumen Teal"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "amarjithraveendran@gmail.com",
+        "Name": "AmarjithTK"
+      }
+    ],
+    "Description": "Lumen Mint paper-cut sunrise wallpaper",
+    "Id": "LumenMint",
+    "License": "MIT",
+    "Name": "Lumen Mint"
+  }
+}
