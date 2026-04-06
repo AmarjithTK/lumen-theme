@@ -1,0 +1,18 @@
+{
+  "name": "lumen-theme",
+  "displayName": "Lumen Teal",
+  "description": "Lumen Teal — cream daylit workbench with coral and teal accents",
+  "version": "1.0.0",
+  "publisher": "amarjith",
+  "engines": { "vscode": "^1.70.0" },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Lumen Teal",
+        "uiTheme": "vs",
+        "path": "./themes/Lumen-color-theme.json"
+      }
+    ]
+  }
+}
