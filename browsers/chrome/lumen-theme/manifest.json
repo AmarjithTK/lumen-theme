@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Lumen Teal",
+  "version": "1.0",
+  "description": "Lumen — teal sunrise, cream surfaces and coral accent for Google Chrome",
+  "theme": {
+    "colors": {
+      "frame": [243, 232, 219],
+      "frame_inactive": [248, 241, 232],
+      "toolbar": [251, 246, 238],
+      "toolbar_text": [23, 37, 31],
+      "tab_text": [23, 37, 31],
+      "tab_background_text": [91, 106, 99],
+      "bookmark_text": [23, 37, 31],
+      "bookmark_bar": [251, 246, 238],
+      "button_background": [231, 91, 58],
+      "omnibox_background": [255, 252, 248],
+      "omnibox_text": [23, 37, 31],
+      "ntp_background": [15, 47, 43],
+      "ntp_text": [252, 249, 244],
+      "ntp_link": [231, 91, 58],
+      "control_background": [231, 91, 58],
+      "control_text": [255, 250, 245],
+      "toolbar_button_icon": [23, 37, 31]
+    },
+    "tints": {
+      "buttons": [0.02, 0.62, 0.46],
+      "frame": [0.10, 0.25, 0.92],
+      "frame_inactive": [0.10, 0.15, 0.95]
+    },
+    "properties": {
+      "ntp_logo_alternate": 0
+    },
+    "images": {
+      "theme_ntp_background": "images/ntp_background.jpg",
+      "theme_ntp_attribution": "images/ntp_attribution.png"
+    }
+  }
+}

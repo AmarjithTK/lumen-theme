@@ -1,0 +1,23 @@
+/* Lumen content accents for Firefox internal pages */
+@-moz-document url("about:home"), url("about:newtab"), url("about:blank"), url("about:privatebrowsing") {
+  html, body { background-color: #0f2f2b !important; color: #fcf9f4 !important; }
+  :root {
+    --newtab-background-color: #0f2f2b !important;
+    --newtab-background-color-secondary: #143a33 !important;
+    --newtab-text-primary-color: #fcf9f4 !important;
+    --newtab-text-secondary-color: #b7d6cf !important;
+    --newtab-primary-action-background: #e75b3a !important;
+    --newtab-primary-element-hover: #d95132 !important;
+    --newtab-border-color: #2f5a53 !important;
+    --newtab-contextual-text-primary-color: #fcf9f4 !important;
+  }
+  .search-wrapper .search-handoff-button, .search-wrapper input {
+    background-color: #173f3a !important;
+    color: #fcf9f4 !important;
+    border: 1px solid #2f5a53 !important;
+    border-radius: 14px !important;
+  }
+  .top-site-outer .tile { background-color: #143a33 !important; border-radius: 14px !important; }
+  .top-site-outer .title { color: #fcf9f4 !important; }
+  .card-outer { background-color: #143a33 !important; border-radius: 14px !important; }
+}
