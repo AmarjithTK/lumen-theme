@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * Builds the Lumen GRUB2 gfxmenu theme.
+ * Builds the Lumen GRUB2 theme.
  *
- * Design + implementation notes (verified by booting the theme in real GRUB
- * under QEMU, not just a browser mock):
- *  - Static Noto Sans PF2 fonts at 16/20 px (Regular 16, Regular 20 + Bold 20)
- *  - Full-bleed 1920x1080 teal paper-cut sunrise background with baked
- *    heading, subtitle, timeout capsule and footer hints
- *  - 3-slice row pixmaps (left cap 22px / stretchable center 32px / right cap 38px,
- *    height 46px) generated from a supersampled full rounded rectangle so the
- *    caps stay flat on the cut edge (GRUB stretches the center slice and the
- *    caps independently; caps whose cut edge is transparent show seams)
- *  - 9-slice scrollbar frame/thumb pixmaps (12x12, 4px slices) rendered with
- *    `scrollbar_thumb_overlay = true` so the coral thumb fits the 12px track
- *  - PNG OS icons under icons/<grub-class>.png; GRUB only looks up entry
- *    classes, so entries without --class simply keep the reserved icon slot
- *  - Baked footer hints avoid missing glyphs (GRUB PF2 arrows rendered as tofu)
+ * Implementation lessons taken from working themes (Elegant-grub2-themes):
+ *  - integer percentages / explicit geometry, no fractional percentages
+ *  - 3-slice row pixmaps with flat cut edges (GRUB stretches caps + center)
+ *  - static hinted PF2 fonts + full-screen terminal geometry
+ *  - no extra scrollbar when the minimal menu has only a few entries
+ *  - seamless loading backdrop matching Plymouth's first frame, with GRUB's
+ *    terminal echo lines suppressed by scripts/patch-grub-config.py
+ *
+ * Lumen identity (not an Elegant clone):
+ *  - full-bleed Lumen teal paper-cut sunrise wallpaper
+ *  - centered warm-cream rounded sheet, compact for the minimal boot menu
+ *  - Bricolage Grotesque heading + Noto Sans subline
+ *  - cream cards, ink selected pill, coral chevron, Lumen icon tiles
+ *  - baked footer hints + timeout capsule; live countdown via DejaVu 16
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -26,10 +26,10 @@ import { chromium } from '../../lumen-greeter/node_modules/playwright/index.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'grub/theme');
+const FONT_ASSETS = path.join(ROOT, 'grub/fonts');
 const FONT_DIR = path.resolve(ROOT, 'plasma/theme/fonts');
 const WALLPAPER = path.resolve(ROOT, 'plasma/theme/wallpapers/Lumen/contents/images/1920x1080.jpg');
 const NOTO = '/usr/share/fonts/noto/NotoSans-Regular.ttf';
-const NOTO_BOLD = '/usr/share/fonts/noto/NotoSans-Bold.ttf';
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'icons'), { recursive: true });
@@ -47,31 +47,26 @@ function findChrome() {
   return undefined;
 }
 
-/* ---------- Static Noto Sans PF2 fonts ---------- */
-const fontJobs = [
-  [16, 'noto-16.pf2', NOTO],
-  [20, 'noto-20.pf2', NOTO],
-  [20, 'noto-bold-20.pf2', NOTO_BOLD],
-];
-for (const [size, file, ttf] of fontJobs) {
-  const target = path.join(OUT, file);
-  execFileSync('grub-mkfont', ['-s', String(size), '-o', target, ttf], { stdio: 'ignore' });
-  if (!fs.existsSync(target)) throw new Error(`Missing generated font ${file}`);
+/* ---------- Proven PF2 fonts (vendored under grub/fonts/) ---------- */
+for (const file of ['dejavu-16.pf2', 'dejavu-20.pf2', 'dejavu-bold-20.pf2', 'terminus-16.pf2']) {
+  const src = path.join(FONT_ASSETS, file);
+  if (!fs.existsSync(src)) throw new Error(`Missing vendored GRUB font ${src}`);
+  fs.copyFileSync(src, path.join(OUT, file));
 }
-console.log('fonts: noto-16.pf2, noto-20.pf2, noto-bold-20.pf2');
+console.log('fonts: dejavu-16/20 + bold-20, terminus-16');
 
-/* ---------- Row + scrollbar pixmap slices (supersampled PIL) ---------- */
+/* ---------- Row card + selected pill (3-slice, height 44) + terminal box ---------- */
 const pythonSlices = `
 from PIL import Image, ImageDraw
 import os
 
 OUT = ${JSON.stringify(OUT)}
-H = 46
-SS = 4  # supersample for clean rounded corners / chevron
+H = 44
+SS = 4
 L, R, CW = 22, 38, 32
 FULLW = 600
 
-def full_row(fill, border=None, border_w=0, radius=17, chevron=False):
+def full_row(fill, border=None, border_w=0, radius=16, chevron=False):
     w, h = FULLW * SS, H * SS
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -105,43 +100,28 @@ def save_slices(prefix, im):
 save_slices('item', full_row((246, 241, 233, 255), (228, 219, 205, 255), 2))
 save_slices('select', full_row((23, 37, 31, 255), None, 0, chevron=True))
 
-def save_nine(prefix, fill, border, border_w, size=12, radius=6, corner=4):
-    w = size * SS
-    im = Image.new('RGBA', (w, w), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    if border_w:
-        d.rounded_rectangle((0, 0, w - 1, w - 1), radius=radius * SS, fill=fill,
-                            outline=border, width=border_w * SS)
-    else:
-        d.rounded_rectangle((0, 0, w - 1, w - 1), radius=radius * SS, fill=fill)
-    c = corner * SS
-    boxes = {
-        'nw': (0, 0, c, c), 'n': (c, 0, w - c, c), 'ne': (w - c, 0, w, c),
-        'w': (0, c, c, w - c), 'c': (c, c, w - c, w - c), 'e': (w - c, c, w, w - c),
-        'sw': (0, w - c, c, w), 's': (c, w - c, w - c, w), 'se': (w - c, w - c, w, w),
-    }
-    for name, box in boxes.items():
-        piece = im.crop(box).resize((corner, corner), Image.Resampling.LANCZOS)
-        piece.save(os.path.join(OUT, prefix + '_' + name + '.png'))
-
-save_nine('scrollbar_frame', (238, 230, 219, 255), (219, 209, 195, 255), 1)
-save_nine('scrollbar_thumb', (231, 91, 58, 255), (185, 67, 37, 255), 1)
+# Terminal box slices (solid ink; gfxterm also fills its own black background)
+term = Image.new('RGBA', (4, 4), (23, 37, 31, 255))
+for suffix in ('nw', 'n', 'ne', 'w', 'c', 'e', 'sw', 's', 'se'):
+    term.save(os.path.join(OUT, 'terminal_' + suffix + '.png'))
 `;
 execFileSync('python3', ['-c', pythonSlices]);
-console.log('pixmaps: item_*.png, select_*.png, scrollbar_*.png');
+console.log('pixmaps: item_*.png, select_*.png, terminal_*.png');
 
-/* ---------- 32x32 entry icons (icons/<grub-class>.png) ---------- */
+/* ---------- 32x32 Lumen icon tiles ---------- */
+const tileOpen = (stroke = '#d8cebe', fill = '#fffcf8') =>
+  `<rect x="0.75" y="0.75" width="30.5" height="30.5" rx="9.5" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
 const iconSvg = {
   sunrise:
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="0.75" y="0.75" width="30.5" height="30.5" rx="9.5" fill="#fffcf8" stroke="#d8cebe" stroke-width="1.5"/><circle cx="16" cy="14.5" r="4.3" fill="#e75b3a"/><path d="M6.5 20.8h19" stroke="#17251f" stroke-width="2.2" stroke-linecap="round"/><path d="M7.4 25.2c2.9-2.2 5.8-2.2 8.6 0s5.8 2.2 8.6 0" fill="none" stroke="#2a9d94" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${tileOpen()}<circle cx="16" cy="14.5" r="4.3" fill="#e75b3a"/><path d="M6.5 20.8h19" stroke="#17251f" stroke-width="2.2" stroke-linecap="round"/><path d="M7.4 25.2c2.9-2.2 5.8-2.2 8.6 0s5.8 2.2 8.6 0" fill="none" stroke="#2a9d94" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   windows:
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="0.75" y="0.75" width="30.5" height="30.5" rx="9.5" fill="#fffcf8" stroke="#d8cebe" stroke-width="1.5"/><rect x="7.4" y="7.4" width="7.6" height="7.6" rx="1.7" fill="#2a9d94"/><rect x="17" y="7.4" width="7.6" height="7.6" rx="1.7" fill="#2a9d94"/><rect x="7.4" y="17" width="7.6" height="7.6" rx="1.7" fill="#2a9d94"/><rect x="17" y="17" width="7.6" height="7.6" rx="1.7" fill="#e75b3a"/></svg>',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${tileOpen()}<rect x="7.4" y="7.4" width="7.6" height="7.6" rx="1.7" fill="#2a9d94"/><rect x="17" y="7.4" width="7.6" height="7.6" rx="1.7" fill="#2a9d94"/><rect x="7.4" y="17" width="7.6" height="7.6" rx="1.7" fill="#2a9d94"/><rect x="17" y="17" width="7.6" height="7.6" rx="1.7" fill="#e75b3a"/></svg>`,
   submenu:
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="0.75" y="0.75" width="30.5" height="30.5" rx="9.5" fill="#fffcf8" stroke="#d8cebe" stroke-width="1.5"/><path d="M7.8 11h16.4M7.8 16h16.4M7.8 21h16.4" stroke="#17251f" stroke-width="2" stroke-linecap="round"/><circle cx="13.2" cy="11" r="2.7" fill="#e75b3a"/><circle cx="20.2" cy="16" r="2.7" fill="#2a9d94"/><circle cx="11.8" cy="21" r="2.7" fill="#e75b3a"/></svg>',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${tileOpen()}<path d="M7.8 11h16.4M7.8 16h16.4M7.8 21h16.4" stroke="#17251f" stroke-width="2" stroke-linecap="round"/><circle cx="13.2" cy="11" r="2.7" fill="#e75b3a"/><circle cx="20.2" cy="16" r="2.7" fill="#2a9d94"/><circle cx="11.8" cy="21" r="2.7" fill="#e75b3a"/></svg>`,
   uefi:
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="0.75" y="0.75" width="30.5" height="30.5" rx="9.5" fill="#fffcf8" stroke="#d8cebe" stroke-width="1.5"/><rect x="10.2" y="10.2" width="11.6" height="11.6" rx="2.8" fill="none" stroke="#17251f" stroke-width="2"/><rect x="13.8" y="13.8" width="4.4" height="4.4" rx="1.2" fill="#e75b3a"/><path d="M12.2 7.2v3M16 7.2v3M19.8 7.2v3M12.2 21.8v3M16 21.8v3M19.8 21.8v3M7.2 12.2h3M7.2 16h3M7.2 19.8h3M21.8 12.2h3M21.8 16h3M21.8 19.8h3" stroke="#17251f" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${tileOpen()}<rect x="10.2" y="10.2" width="11.6" height="11.6" rx="2.8" fill="none" stroke="#17251f" stroke-width="2"/><rect x="13.8" y="13.8" width="4.4" height="4.4" rx="1.2" fill="#e75b3a"/><path d="M12.2 7.2v3M16 7.2v3M19.8 7.2v3M12.2 21.8v3M16 21.8v3M19.8 21.8v3M7.2 12.2h3M7.2 16h3M7.2 19.8h3M21.8 12.2h3M21.8 16h3M21.8 19.8h3" stroke="#17251f" stroke-width="1.7" stroke-linecap="round"/></svg>`,
   drive:
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="0.75" y="0.75" width="30.5" height="30.5" rx="9.5" fill="#fffcf8" stroke="#d8cebe" stroke-width="1.5"/><rect x="6.8" y="10.2" width="18.4" height="11.6" rx="3" fill="none" stroke="#17251f" stroke-width="2"/><path d="M10.6 16h4.2" stroke="#2a9d94" stroke-width="2" stroke-linecap="round"/><circle cx="20.8" cy="16" r="1.6" fill="#e75b3a"/></svg>',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${tileOpen()}<rect x="6.8" y="10.2" width="18.4" height="11.6" rx="3" fill="none" stroke="#17251f" stroke-width="2"/><path d="M10.6 16h4.2" stroke="#2a9d94" stroke-width="2" stroke-linecap="round"/><circle cx="20.8" cy="16" r="1.6" fill="#e75b3a"/></svg>`,
 };
 const iconSources = {
   endeavouros: 'sunrise',
@@ -159,12 +139,11 @@ const iconSources = {
   sandisk: 'drive',
 };
 for (const [name, src] of Object.entries(iconSources)) {
-  const svg = iconSvg[src];
-  execFileSync('rsvg-convert', ['-w', '32', '-h', '32', '-o', path.join(OUT, 'icons', `${name}.png`)], { input: svg });
+  execFileSync('rsvg-convert', ['-w', '32', '-h', '32', '-o', path.join(OUT, 'icons', `${name}.png`)], { input: iconSvg[src] });
 }
 console.log(`icons: ${Object.keys(iconSources).join(', ')}`);
 
-/* ---------- Background (1920x1080, baked type + footer hints) ---------- */
+/* ---------- Background: Lumen teal sunrise + compact centered cream sheet ---------- */
 const b64 = (file) => fs.readFileSync(file).toString('base64');
 const fontBricolage = b64(path.join(FONT_DIR, 'BricolageGrotesque.ttf'));
 const fontNoto = b64(NOTO);
@@ -181,21 +160,21 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #071f1
   radial-gradient(60% 55% at 50% 46%, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 70%),
   linear-gradient(180deg, rgba(6,29,26,.08) 0%, rgba(6,29,26,0) 26%, rgba(6,29,26,0) 70%, rgba(6,29,26,.18) 100%); }
 .birds { position: absolute; right: 86px; top: 88px; width: 190px; height: 100px; opacity: .60; }
-.sheet { position: absolute; left: 360px; top: 128px; width: 1200px; height: 824px; border-radius: 44px; overflow: hidden;
-  background: rgba(252,249,244,.95); border: 1px solid rgba(255,255,255,.94);
+.sheet { position: absolute; left: 384px; top: 280px; width: 1152px; height: 520px; border-radius: 40px; overflow: hidden;
+  background: rgba(252,249,244,.96); border: 1px solid rgba(255,255,255,.94);
   box-shadow: 0 0 0 12px rgba(252,249,244,.22), 0 0 0 13px rgba(255,255,255,.22),
-    0 0 0 1px rgba(23,37,31,.06), 0 42px 92px -30px rgba(8,42,37,.5), 0 16px 34px -18px rgba(8,42,37,.26), inset 0 1px 0 rgba(255,255,255,.9); }
-.inner-wave-a { position: absolute; right: -110px; bottom: -170px; width: 560px; height: 380px; border-radius: 50%; background: rgba(42,157,148,.075); transform: rotate(-12deg); }
-.inner-wave-b { position: absolute; left: -130px; bottom: -190px; width: 540px; height: 360px; border-radius: 50%; background: rgba(231,91,58,.055); transform: rotate(10deg); }
-.heading { position: absolute; left: 360px; top: 200px; width: 1200px; text-align: center;
-  font-family: Bricolage, sans-serif; font-weight: 600; font-size: 48px; letter-spacing: -1.5px; line-height: 1.1; color: #17251f; }
-.subhead { position: absolute; left: 360px; top: 267px; width: 1200px; text-align: center;
+    0 0 0 1px rgba(23,37,31,.06), 0 36px 84px -30px rgba(8,42,37,.5), 0 14px 30px -18px rgba(8,42,37,.26), inset 0 1px 0 rgba(255,255,255,.9); }
+.inner-wave-a { position: absolute; right: -90px; bottom: -140px; width: 440px; height: 300px; border-radius: 50%; background: rgba(42,157,148,.075); transform: rotate(-12deg); }
+.inner-wave-b { position: absolute; left: -100px; bottom: -155px; width: 420px; height: 285px; border-radius: 50%; background: rgba(231,91,58,.055); transform: rotate(10deg); }
+.heading { position: absolute; left: 384px; top: 314px; width: 1152px; text-align: center;
+  font-family: Bricolage, sans-serif; font-weight: 600; font-size: 44px; letter-spacing: -1.3px; line-height: 1.1; color: #17251f; }
+.subhead { position: absolute; left: 384px; top: 370px; width: 1152px; text-align: center;
   font-family: Noto, sans-serif; font-size: 17px; line-height: 24px; color: #5b6a63; }
-.timeout-pill { position: absolute; left: 840px; top: 901px; width: 240px; height: 34px; border-radius: 17px;
+.timeout-pill { position: absolute; left: 840px; top: 696px; width: 240px; height: 34px; border-radius: 17px;
   background: #f2ede4; border: 1px solid #e3dbce; }
-.hint { position: absolute; top: 906px; font-size: 15px; line-height: 22px; color: #7b8a83; letter-spacing: .1px; }
-.hint.left { left: 470px; text-align: left; }
-.hint.right { left: 1220px; width: 230px; text-align: right; }
+.hint { position: absolute; top: 702px; font-size: 15px; line-height: 22px; color: #7b8a83; letter-spacing: .1px; }
+.hint.left { left: 480px; text-align: left; }
+.hint.right { left: 1200px; width: 240px; text-align: right; }
 .kbd { display: inline-block; font-family: "DejaVu Sans", sans-serif; font-size: 14px; color: #5b6a63; }
 </style></head><body><div class="stage">
   <div class="bg"></div><div class="bg-veil"></div>
@@ -221,23 +200,40 @@ await page.screenshot({ path: path.join(OUT, 'background.jpg'), type: 'jpeg', qu
 await browser.close();
 console.log('background: background.jpg');
 
+/* ---------- Loading backdrop: identical to Plymouth's boot-up first frame ---------- */
+const plymouthLoading = path.resolve(ROOT, 'plymouth/static/backdrop.png');
+if (!fs.existsSync(plymouthLoading)) {
+  throw new Error(`Missing ${plymouthLoading}; run node scripts/make-plymouth-assets.mjs first`);
+}
+const loadingJpg = path.join(OUT, 'loading.jpg');
+execFileSync('python3', [
+  '-c',
+  `from PIL import Image\ntry:\n    im = Image.open(${JSON.stringify(plymouthLoading)}).convert('RGB')\nexcept Exception as exc:\n    raise SystemExit('cannot decode Plymouth loading image: %s' % exc)\nim.save(${JSON.stringify(loadingJpg)}, 'JPEG', quality=94, optimize=True)\n`,
+]);
+console.log('loading: loading.jpg (matches Plymouth Lumen splash)');
+
 /* ---------- theme.txt ---------- */
-const themeTxt = `# Lumen GRUB2 theme — validated in real GRUB (QEMU) at 1920x1080.
-# Integer percentages only: GRUB's theme parser rejects fractional percentages.
-# item_padding is outer padding around the whole list, so it is 0; row padding
-# comes from the 22px/38px 3-slice caps and item_icon_space.
+const themeTxt = `# Lumen GRUB2 theme — Lumen identity implemented with lessons from
+# Elegant-grub2-themes (integer geometry, 3-slice cards, static PF2 fonts,
+# full-screen styled terminal, minimal menu without scrollbar clutter).
 title-text: ""
 desktop-image: "background.jpg"
 desktop-color: "#0b2a26"
-terminal-font: "Noto Sans Regular 16"
+terminal-font: "Terminus Regular 16"
+terminal-box: "terminal_*.png"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
 
 + boot_menu {
-  left = 24%
-  top = 29%
-  width = 52%
-  height = 55%
-  item_font = "Noto Sans Regular 20"
-  selected_item_font = "Noto Sans Bold 20"
+  left = 25%
+  top = 38%
+  width = 50%
+  height = 27%
+  item_font = "DejaVu Sans Regular 20"
+  selected_item_font = "DejaVu Sans Bold 20"
   item_color = "#17251f"
   selected_item_color = "#fcf9f4"
   item_pixmap_style = "item_*.png"
@@ -245,34 +241,21 @@ terminal-font: "Noto Sans Regular 16"
   icon_width = 32
   icon_height = 32
   item_icon_space = 14
-  item_height = 46
+  item_height = 44
   item_padding = 0
   item_spacing = 6
-  info_font = "Noto Sans Regular 20"
-  info_color = "#5b6a63"
-  scrollbar = true
-  scrollbar_frame = "scrollbar_frame_*.png"
-  scrollbar_thumb = "scrollbar_thumb_*.png"
-  scrollbar_thumb_overlay = true
-  scrollbar_width = 12
-  scrollbar_left_pad = 10
-  scrollbar_right_pad = 4
-  scrollbar_top_pad = 0
-  scrollbar_bottom_pad = 26
-  scrollbar_slice = "center"
 }
 
-# Static footer hints and the timeout capsule are baked into background.jpg;
-# only the live countdown is rendered by GRUB.
+# Footer hints + timeout capsule are baked into background.jpg.
 + label {
   left = 40%
-  top = 84%
+  top = 65%
   width = 20%
   align = "center"
   id = "__timeout__"
   text = "Booting in %d seconds"
   color = "#5b6a63"
-  font = "Noto Sans Regular 16"
+  font = "DejaVu Sans Regular 16"
 }
 `;
 fs.writeFileSync(path.join(OUT, 'theme.txt'), themeTxt);

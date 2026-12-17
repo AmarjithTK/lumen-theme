@@ -1,0 +1,35 @@
+[Plymouth Theme]
+Name=Lumen Static Fallback
+Description=Static Lumen teal paper-cut sunrise splash fallback (live mode captions)
+ModuleName=two-step
+
+[two-step]
+ImageDir=/usr/share/plymouth/themes/lumen-static
+ScaleBackgroundImage=true
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x0c2624
+BackgroundEndColor=0x0c2624
+TitleFont=Noto Sans 24px
+TitleHorizontalAlignment=0.5
+TitleVerticalAlignment=0.53155
+DialogClearsFirmwareBackground=true
+MessageBelowAnimation=true
+
+[boot-up]
+Title=Starting up
+UseFirmwareBackground=false
+UseAnimation=false
+UseEndAnimation=false
+
+[shutdown]
+Title=Shutting down
+UseFirmwareBackground=false
+UseAnimation=false
+UseEndAnimation=false
+
+[reboot]
+Title=Restarting
+UseFirmwareBackground=false
+UseAnimation=false
+UseEndAnimation=false

@@ -4,7 +4,7 @@
 
 **Goal:** Extend the Lumen identity (ink `#17251f`, warm cream `#fcf9f4`, coral accent `#e75b3a`, teal paper-cut sunrise background) across the whole Linux desktop, from GRUB to developer tools.
 
-**Architecture:** Keep the canonical palette/background in this unified folder (`~/acodingspace/lumen-theme`), keep the KDE Plasma source under `plasma/` beside the other components, reuse the existing `~/acodingspace/lumen-greeter` repo, stage all theme artifacts under `lumen-theme/<component>/`, install user-level files via idempotent scripts, and apply root-level GRUB/Plymouth changes with backups through a single reviewed script.
+**Architecture:** Keep the canonical palette/background in this repository, keep the KDE Plasma source under `plasma/` beside the other components, reuse the existing LightDM WebKit2 greeter theme repository, stage all theme artifacts under `<component>/`, install user-level files via idempotent scripts, and apply root-level GRUB/Plymouth/LightDM changes with backups through a single reviewed script.
 
 **Tech Stack:** Shell/Python/Node asset generators, GRUB2 gfxmenu, Plymouth script plugin + dracut, KDE Plasma 6.7 QML/SVG, GTK3/4 CSS, Xcursor, Chromium/Firefox user themes, Konsole, VS Code, Neovim Lua, Zsh, Fastfetch, Btop, WAV/OGG generation.
 
@@ -75,12 +75,12 @@
 - Verify: `lsinitrd` contains `/usr/share/plymouth/themes/lumen` and plymouth modules; `plymouth-set-default-theme` reports `lumen`.
 
 ### 3. WebKit2 Greeter — Login screen
-**Files:** existing `~/acodingspace/lumen-greeter` (installed `/usr/share/lightdm-webkit/themes/lumen`).
+**Files:** existing LightDM WebKit2 greeter theme repository (installed at `/usr/share/lightdm-webkit/themes/lumen`).
 - Already complete: Lumen LightDM WebKit2 theme, 40+ history commits, screenshot in README (`cf1b149`), last selection memory, flicker fix.
 - Verify installed files still match `dist/` and `lightdm` remains enabled.
 
 ### 4. KDE Plasma — Desktop theme
-**Files:** existing `~/acodingspace/lumen-theme/plasma`, applied live.
+**Files:** `plasma/` in this repository, applied live.
 - Complete: `LumenLight` scheme (coral accent), Plasma style `Lumen`, `org.lumen.desktop` global theme, Onest fonts, teal wallpaper + splash backdrop, taller titlebar, right-side window controls.
 - Extend wallpaper to a pack in item 19.
 
@@ -109,7 +109,7 @@
 - Verify Xcursor headers/sizes and theme lookup.
 
 ### 10. Window Decorations
-**Files:** `~/acodingspace/lumen-theme/plasma/theme/aurorae/Lumen`.
+**Files:** `plasma/theme/aurorae/Lumen`.
 - Complete and applied: Aurorae Lumen, cream titlebar, taller height (TitleHeight 32, PaddingTop 12), right-side buttons IAX (minimize, maximize, close), coral close. Verify KWin reports `__aurorae__svg__Lumen`.
 
 ### 11. Chrome Theme
@@ -155,7 +155,7 @@
 - Create btop theme with ink background, teal graph, coral highlight, cream text; install theme to `~/.config/btop/themes/lumen.theme` and set `color_theme = "lumen"` in existing/new `btop.conf` with backup.
 
 ### 19. Wallpaper Pack
-**Files:** extend `~/acodingspace/lumen-theme/plasma/theme/wallpapers` + `wallpapers/` index.
+**Files:** extend `plasma/theme/wallpapers` + `wallpapers/` index.
 - Generate additional wallpapers in same paper-cut style: **Lumen Teal** (current), **Lumen Dusk** (deep teal evening), **Lumen Dawn** (coral sunrise), **Lumen Mint** (mint/cream) at 1920x1080, package metadata/previews and install under `~/.local/share/wallpapers/`; add a gallery README.
 - Keep applied wallpaper Lumen Teal.
 
@@ -166,7 +166,7 @@
 - Verify `index.theme` and file presence.
 
 ### 21. KDE Splash Screen
-**Files:** `~/acodingspace/lumen-theme/plasma/theme/look-and-feel/org.lumen.desktop/contents/splash/Splash.qml`.
+**Files:** `plasma/theme/look-and-feel/org.lumen.desktop/contents/splash/Splash.qml`.
 - Complete and applied: teal paper-cut backdrop, Lumen card/wordmark, coral loading dots; verified with `ksplashqml --test --window`.
 
 ### 22. Dolphin — File manager styling

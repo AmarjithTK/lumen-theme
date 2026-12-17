@@ -1,8 +1,43 @@
 [Plymouth Theme]
 Name=Lumen
-Description=Lumen teal paper-cut sunrise splash
-ModuleName=script
+Description=Lumen teal paper-cut sunrise splash with pulsing coral dots (two-step, live mode captions)
+ModuleName=two-step
 
-[script]
+[two-step]
 ImageDir=/usr/share/plymouth/themes/lumen
-ScriptFile=/usr/share/plymouth/themes/lumen/lumen.script
+ScaleBackgroundImage=true
+HorizontalAlignment=0.5
+VerticalAlignment=0.4787037037
+WatermarkHorizontalAlignment=0.5
+WatermarkVerticalAlignment=0.5
+DialogHorizontalAlignment=0.5
+DialogVerticalAlignment=0.5
+TitleFont=Noto Sans 24px
+TitleHorizontalAlignment=0.5
+TitleVerticalAlignment=0.53155
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x0c2624
+BackgroundEndColor=0x0c2624
+ProgressBarBackgroundColor=0x606060
+ProgressBarForegroundColor=0xe75b3a
+DialogClearsFirmwareBackground=true
+MessageBelowAnimation=true
+
+[boot-up]
+Title=Starting up
+UseFirmwareBackground=false
+UseAnimation=true
+UseEndAnimation=false
+
+[shutdown]
+Title=Shutting down
+UseFirmwareBackground=false
+UseAnimation=true
+UseEndAnimation=false
+
+[reboot]
+Title=Restarting
+UseFirmwareBackground=false
+UseAnimation=true
+UseEndAnimation=false

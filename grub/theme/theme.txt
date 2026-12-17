@@ -1,19 +1,24 @@
-# Lumen GRUB2 theme — validated in real GRUB (QEMU) at 1920x1080.
-# Integer percentages only: GRUB's theme parser rejects fractional percentages.
-# item_padding is outer padding around the whole list, so it is 0; row padding
-# comes from the 22px/38px 3-slice caps and item_icon_space.
+# Lumen GRUB2 theme — Lumen identity implemented with lessons from
+# Elegant-grub2-themes (integer geometry, 3-slice cards, static PF2 fonts,
+# full-screen styled terminal, minimal menu without scrollbar clutter).
 title-text: ""
 desktop-image: "background.jpg"
 desktop-color: "#0b2a26"
-terminal-font: "Noto Sans Regular 16"
+terminal-font: "Terminus Regular 16"
+terminal-box: "terminal_*.png"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
 
 + boot_menu {
-  left = 24%
-  top = 29%
-  width = 52%
-  height = 55%
-  item_font = "Noto Sans Regular 20"
-  selected_item_font = "Noto Sans Bold 20"
+  left = 25%
+  top = 38%
+  width = 50%
+  height = 27%
+  item_font = "DejaVu Sans Regular 20"
+  selected_item_font = "DejaVu Sans Bold 20"
   item_color = "#17251f"
   selected_item_color = "#fcf9f4"
   item_pixmap_style = "item_*.png"
@@ -21,32 +26,19 @@ terminal-font: "Noto Sans Regular 16"
   icon_width = 32
   icon_height = 32
   item_icon_space = 14
-  item_height = 46
+  item_height = 44
   item_padding = 0
   item_spacing = 6
-  info_font = "Noto Sans Regular 20"
-  info_color = "#5b6a63"
-  scrollbar = true
-  scrollbar_frame = "scrollbar_frame_*.png"
-  scrollbar_thumb = "scrollbar_thumb_*.png"
-  scrollbar_thumb_overlay = true
-  scrollbar_width = 12
-  scrollbar_left_pad = 10
-  scrollbar_right_pad = 4
-  scrollbar_top_pad = 0
-  scrollbar_bottom_pad = 26
-  scrollbar_slice = "center"
 }
 
-# Static footer hints and the timeout capsule are baked into background.jpg;
-# only the live countdown is rendered by GRUB.
+# Footer hints + timeout capsule are baked into background.jpg.
 + label {
   left = 40%
-  top = 84%
+  top = 65%
   width = 20%
   align = "center"
   id = "__timeout__"
   text = "Booting in %d seconds"
   color = "#5b6a63"
-  font = "Noto Sans Regular 16"
+  font = "DejaVu Sans Regular 16"
 }

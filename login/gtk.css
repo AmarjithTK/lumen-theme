@@ -1,0 +1,13 @@
+/* Loaded by GTK as the LightDM greeter's user stylesheet
+ * (/var/lib/lightdm/.config/gtk-3.0/gtk.css via the greeter wrapper).
+ * It overrides lightdm-webkit2-greeter's embedded black GtkWindow background
+ * with the Lumen boot frame, and pairs with the transparent WebKit view
+ * background shim so there is no black window before the theme paints.
+ * The Lumen greeter theme itself is not changed. */
+window, GtkWindow {
+  background-color: #62b6c0;
+  background-image: url("file:///usr/share/plymouth/themes/lumen-static/backdrop.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
